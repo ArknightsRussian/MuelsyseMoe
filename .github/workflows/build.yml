@@ -2,7 +2,7 @@ name: Build and Push Docker Images
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "translators" ]
   workflow_dispatch:
 
 jobs:
@@ -31,20 +31,28 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build tools
-        run: docker compose --profile tools build
+      - name: Build assets
+        run: docker build -t muelsysemoe-assets:latest ./assets
 
-      - name: Build main app (backend & frontend)
-        run: docker compose build
+      - name: Build backend
+        run: docker build -t muelsysemoe-backend:latest ./backend
+
+      - name: Build discord
+        run: docker build -t muelsysemoe-discord:latest ./discord
+
+      - name: Build frontend
+        run: docker build -t muelsysemoe-frontend:latest ./frontend
 
       - name: Tag and Push to GHCR
         run: |
-          docker tag kaltsitwebsite-asset-tools ghcr.io/arknightsrussian/kaltsitwebsite-asset-tools:latest
-          docker tag kaltsitwebsite-dps-tools ghcr.io/arknightsrussian/kaltsitwebsite-dps-tools:latest
-          docker tag kaltsitwebsite-backend ghcr.io/arknightsrussian/kaltsitwebsite-backend:latest
-          docker tag kaltsitwebsite-frontend ghcr.io/arknightsrussian/kaltsitwebsite-frontend:latest
-          
-          docker push ghcr.io/arknightsrussian/kaltsitwebsite-asset-tools:latest
-          docker push ghcr.io/arknightsrussian/kaltsitwebsite-dps-tools:latest
-          docker push ghcr.io/arknightsrussian/kaltsitwebsite-backend:latest
-          docker push ghcr.io/arknightsrussian/kaltsitwebsite-frontend:latest
+          docker tag muelsysemoe-assets:latest ghcr.io/arknightsrussian/muelsysemoe-assets:latest
+          docker tag muelsysemoe-assets:latest ghcr.io/arknightsrussian/muelsysemoe-asset-tools:latest
+          docker tag muelsysemoe-backend:latest ghcr.io/arknightsrussian/muelsysemoe-backend:latest
+          docker tag muelsysemoe-discord:latest ghcr.io/arknightsrussian/muelsysemoe-discord:latest
+          docker tag muelsysemoe-frontend:latest ghcr.io/arknightsrussian/muelsysemoe-frontend:latest
+
+          docker push ghcr.io/arknightsrussian/muelsysemoe-assets:latest
+          docker push ghcr.io/arknightsrussian/muelsysemoe-asset-tools:latest
+          docker push ghcr.io/arknightsrussian/muelsysemoe-backend:latest
+          docker push ghcr.io/arknightsrussian/muelsysemoe-discord:latest
+          docker push ghcr.io/arknightsrussian/muelsysemoe-frontend:latest
