@@ -1,0 +1,55 @@
+name: Build Docker Image Artifacts
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        run: docker build -t muelsysemoe-backend:latest ./backend
+
+      - name: Export backend image
+        run: docker save muelsysemoe-backend:latest | gzip > muelsysemoe-backend.tar.gz
+
+      - name: Upload backend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: muelsysemoe-backend-image
+          path: muelsysemoe-backend.tar.gz
+          compression-level: 0
+          retention-days: 3
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build frontend image
+        run: docker build -t muelsysemoe-frontend:latest ./frontend
+
+      - name: Export frontend image
+        run: docker save muelsysemoe-frontend:latest | gzip > muelsysemoe-frontend.tar.gz
+
+      - name: Upload frontend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: muelsysemoe-frontend-image
+          path: muelsysemoe-frontend.tar.gz
+          compression-level: 0
+          retention-days: 3
